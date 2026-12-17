@@ -1,11 +1,14 @@
-const CACHE_NAME = 'turmas-app-v1';
+const CACHE_NAME = 'turmas-app-v3';
 const APP_SHELL = [
   './',
-  './index.html',
-  './styles.css',
-  './app.js',
-  './manifest.webmanifest',
-  './icons/app-icon.svg',
+  './index.html?v=3',
+  './styles.css?v=3',
+  './app.js?v=3',
+  './manifest.webmanifest?v=3',
+  './favicon.ico',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -24,13 +27,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  const request = event.request;
+  const url = new URL(request.url);
+  const isDocumentOrCode = request.mode === 'navigate' || /\.(html|js|css|webmanifest)$/.test(url.pathname);
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-      }
-      return response;
-    })),
+    (isDocumentOrCode ? fetch(request, { cache: 'no-store' }) : caches.match(request).then((cached) => cached || fetch(request)))
+      .then((response) => {
+        if (response.ok && !isDocumentOrCode) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(request)),
   );
 });

@@ -1,5 +1,6 @@
 (() => {
   const STORAGE_KEY = 'turmas-app-v1';
+  const BACKUP_KEY = 'turmas-app-backup-v1';
   const DRIVE_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxcJODIiBZ3TVX2h_oiI-4rMlbZEmC5w_7zKGH_bUmp_rVbeZmGkDz_P2czNqHAUU5S/exec';
   const avatarColors = [
     ['#e7efff', '#2860d5'],
@@ -44,11 +45,18 @@
   let toastTimer;
   let syncFrame = null;
   let syncReady = false;
+  let syncLoaded = false;
   let syncSaveTimer = null;
 
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"classes":[]}');
+      if (saved && Array.isArray(saved.classes) && saved.classes.length) return saved;
+      const backup = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
+      if (backup && Array.isArray(backup.classes) && backup.classes.length) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(backup));
+        return backup;
+      }
       if (saved && Array.isArray(saved.classes)) return saved;
     } catch (error) {
       console.error('Não foi possível ler os dados salvos.', error);
@@ -58,7 +66,9 @@
 
   function persistState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(BACKUP_KEY, serialized);
       scheduleDriveSave();
       return true;
     } catch (error) {
@@ -69,7 +79,7 @@
   }
 
   function scheduleDriveSave() {
-    if (!syncReady || !syncFrame?.contentWindow) return;
+    if (!syncReady || !syncLoaded || !syncFrame?.contentWindow) return;
     window.clearTimeout(syncSaveTimer);
     syncSaveTimer = window.setTimeout(() => {
       syncFrame.contentWindow.postMessage({ type: 'drive-save', data: state }, '*');
@@ -83,13 +93,18 @@
       syncReady = true;
       syncFrame.contentWindow.postMessage({ type: 'drive-get' }, '*');
     } else if (message.type === 'drive-data') {
-      if (message.data && Array.isArray(message.data.classes)) {
-        state = message.data;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncLoaded = true;
+      const remoteData = message.data && Array.isArray(message.data.classes) ? message.data : null;
+      if (remoteData && remoteData.classes.length) {
+        state = remoteData;
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_KEY, serialized);
         currentClassId = null;
         renderHome();
-        showToast('Dados sincronizados com o Google Drive.');
+        showToast('Dados carregados do Google Drive.');
       } else if (state.classes.length) {
+        // Nunca substitui dados existentes por uma resposta vazia do Drive.
         scheduleDriveSave();
       }
     } else if (message.type === 'drive-saved') {
