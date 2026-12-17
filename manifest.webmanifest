@@ -1,0 +1,25 @@
+{
+  "name": "Turmas — organização escolar",
+  "short_name": "Turmas",
+  "description": "Organize turmas, acompanhe avaliações e registre o progresso dos alunos.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f3fb",
+  "theme_color": "#f2f3fb",
+  "icons": [
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

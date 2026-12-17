@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f2f3fb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Turmas">
+    <meta name="description" content="Organize suas turmas e acompanhe o progresso dos alunos.">
+    <link rel="icon" href="./favicon.ico" sizes="any">
+    <link rel="icon" type="image/svg+xml" href="./icons/app-icon.svg">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Turmas</title>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section id="home-screen" class="screen" aria-labelledby="home-title">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">ORGANIZAÇÃO ESCOLAR</p>
+            <h1 id="home-title">Turmas</h1>
+          </div>
+          <button id="create-class-button" class="button button-primary" type="button">
+            <span class="plus-icon" aria-hidden="true">+</span>
+            <span>Cadastrar turma</span>
+          </button>
+        </header>
+        <div id="class-list" class="class-list" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-illustration" aria-hidden="true">✦</div>
+          <h2>Suas turmas começam aqui</h2>
+          <p>Crie uma turma para organizar seus alunos e acompanhar o progresso de cada um.</p>
+          <button class="button button-primary" data-action="create-class" type="button">Criar minha primeira turma</button>
+        </div>
+        <p class="local-note"><span class="privacy-dot"></span> Seus dados ficam salvos neste dispositivo</p>
+      </section>
+
+      <section id="class-screen" class="screen" aria-labelledby="class-title" hidden>
+        <header class="detail-header">
+          <button id="back-button" class="icon-button back-button" type="button" aria-label="Voltar às turmas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <h1 id="class-title"></h1>
+          <button id="class-menu-button" class="icon-button menu-button" type="button" aria-label="Opções da turma" title="Excluir turma">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+          </button>
+        </header>
+        <div class="detail-actions">
+          <button id="add-student-button" class="button button-primary" type="button">
+            <span class="plus-icon" aria-hidden="true">+</span>
+            <span>Adicionar aluno</span>
+          </button>
+          <span id="student-count" class="student-count"></span>
+        </div>
+        <div id="student-list" class="student-list" aria-live="polite"></div>
+        <div id="student-empty-state" class="student-empty-state" hidden>
+          <div class="empty-illustration small" aria-hidden="true">✎</div>
+          <h2>Nenhum aluno por enquanto</h2>
+          <p>Adicione os alunos desta turma para começar a acompanhar seu desenvolvimento.</p>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="class-dialog" class="sheet-dialog" aria-labelledby="class-dialog-title">
+      <form id="class-form" class="sheet-content">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <button class="icon-button close-button" type="button" data-close-dialog aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+        <p class="eyebrow">NOVA TURMA</p>
+        <h2 id="class-dialog-title">Cadastrar turma</h2>
+        <label class="field-label" for="class-name">Nome da turma</label>
+        <input id="class-name" class="text-input" name="className" placeholder="Ex.: 2º ano A" maxlength="60" required autocomplete="off">
+        <div class="divider"></div>
+        <div class="section-heading">
+          <div>
+            <h3>Alunos</h3>
+            <p>Você também pode adicionar depois.</p>
+          </div>
+          <span id="draft-student-count" class="count-pill">0</span>
+        </div>
+        <div class="inline-entry">
+          <label class="visually-hidden" for="draft-student-name">Nome do aluno</label>
+          <input id="draft-student-name" class="text-input" placeholder="Nome do aluno" maxlength="60" autocomplete="off">
+          <button id="add-draft-student" class="button button-secondary" type="button">Adicionar</button>
+        </div>
+        <ul id="draft-student-list" class="draft-student-list" aria-live="polite"></ul>
+        <button class="button button-primary submit-button" type="submit">Criar turma</button>
+      </form>
+    </dialog>
+
+    <dialog id="add-student-dialog" class="sheet-dialog" aria-labelledby="add-student-title">
+      <form id="add-student-form" class="sheet-content">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <button class="icon-button close-button" type="button" data-close-dialog aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+        <p class="eyebrow">NOVA PESSOA</p>
+        <h2 id="add-student-title">Adicionar aluno</h2>
+        <label class="field-label" for="new-student-name">Nome do aluno</label>
+        <input id="new-student-name" class="text-input" name="studentName" placeholder="Ex.: João Silva" maxlength="60" required autocomplete="off">
+        <button class="button button-primary submit-button" type="submit">Adicionar aluno</button>
+      </form>
+    </dialog>
+
+    <dialog id="student-dialog" class="sheet-dialog" aria-labelledby="student-dialog-title">
+      <form id="student-form" class="sheet-content">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <button class="icon-button close-button" type="button" data-close-dialog aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+        <p class="eyebrow">ACOMPANHAMENTO</p>
+        <h2 id="student-dialog-title"></h2>
+        <label class="field-label" for="student-evaluation">Avaliação do aluno</label>
+        <textarea id="student-evaluation" class="text-input evaluation-input" name="evaluation" placeholder="Registre observações sobre o desenvolvimento do aluno..." maxlength="2000"></textarea>
+        <div class="check-list">
+          <label class="check-row" for="student-project">
+            <input id="student-project" name="project" type="checkbox">
+            <span class="custom-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3.2 3.2L13 4.5"/></svg></span>
+            <span>Apresentou projeto?</span>
+          </label>
+          <label class="check-row" for="student-exam">
+            <input id="student-exam" name="exam" type="checkbox">
+            <span class="custom-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m3 8 3.2 3.2L13 4.5"/></svg></span>
+            <span>Fez prova?</span>
+          </label>
+        </div>
+        <button class="button button-primary submit-button" type="submit">Salvar alterações</button>
+      </form>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+      <form method="dialog" class="confirm-content">
+        <div class="confirm-icon" aria-hidden="true">!</div>
+        <h2 id="confirm-title">Excluir esta turma?</h2>
+        <p>Os alunos e avaliações também serão removidos deste dispositivo.</p>
+        <div class="confirm-actions">
+          <button class="button button-quiet" value="cancel">Cancelar</button>
+          <button id="confirm-delete" class="button button-danger" value="delete">Excluir turma</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
