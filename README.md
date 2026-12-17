@@ -1,4 +1,4 @@
-# Turmas
+# gestao-alunos — Turmas
 
 Aplicação web para organizar turmas e acompanhar avaliações de alunos. Os dados
 ficam no armazenamento local do navegador e não são enviados a um servidor.
