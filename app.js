@@ -101,8 +101,8 @@
 
   function initDriveSync() {
     syncFrame = document.createElement('iframe'); syncFrame.title = 'Sincronização segura com o Google Drive';
-    syncFrame.src = `${DRIVE_SYNC_URL}?boot=${Date.now()}`; syncFrame.hidden = true; document.body.appendChild(syncFrame);
     window.addEventListener('message', handleDriveMessage);
+    syncFrame.src = `${DRIVE_SYNC_URL}?boot=${Date.now()}`; syncFrame.hidden = true; document.body.appendChild(syncFrame);
   }
   function makeId() { return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
   function makeStudent(name) { return { id: makeId(), name, evaluation: '', project: false, exam: false }; }
