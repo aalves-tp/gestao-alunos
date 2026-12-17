@@ -26,6 +26,7 @@
   let state = { classes: [] };
   let currentClassId = null; let currentStudentId = null; let draftStudents = []; let toastTimer;
   let syncFrame = null; let syncReady = false; let syncLoaded = false; let syncSaveTimer = null; let pendingSave = false;
+  let lastSyncedSerialized = ''; let lastSentSerialized = '';
 
   function loadState() {
     try {
@@ -52,7 +53,7 @@
     window.clearTimeout(syncSaveTimer);
     syncSaveTimer = window.setTimeout(() => {
       if (!syncReady || !syncLoaded || !syncFrame?.contentWindow) return;
-      pendingSave = false;
+      lastSentSerialized = JSON.stringify(state);
       syncFrame.contentWindow.postMessage({ type: 'drive-save', data: state }, '*');
       addSyncLog('Alteração enviada ao Drive.');
     }, 120);
@@ -81,6 +82,11 @@
     } else if (message.type === 'drive-data') {
       syncLoaded = true;
       const remoteData = message.data && Array.isArray(message.data.classes) ? message.data : null;
+      const incomingState = remoteData && remoteData.classes.length ? remoteData : { classes: [] };
+      const incomingSerialized = JSON.stringify(incomingState);
+      if (pendingSave && incomingSerialized !== lastSentSerialized) return;
+      if (incomingSerialized === lastSyncedSerialized) { syncLoaded = true; return; }
+      lastSyncedSerialized = incomingSerialized;
       if (remoteData && remoteData.classes.length) {
         state = remoteData; const serialized = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, serialized); localStorage.setItem(BACKUP_KEY, serialized);
@@ -91,6 +97,7 @@
       }
       if (pendingSave) scheduleDriveSave();
     } else if (message.type === 'drive-saved') {
+      lastSyncedSerialized = lastSentSerialized; pendingSave = false;
       addSyncLog('Salvamento concluído com sucesso.', 'success'); showToast('Dados salvos no Google Drive.');
     } else if (message.type === 'drive-error') {
       syncLoaded = false; console.error('Sincronização com o Drive:', message.message);
@@ -103,6 +110,9 @@
     syncFrame = document.createElement('iframe'); syncFrame.title = 'Sincronização segura com o Google Drive';
     window.addEventListener('message', handleDriveMessage);
     syncFrame.src = `${DRIVE_SYNC_URL}?boot=${Date.now()}`; syncFrame.hidden = true; document.body.appendChild(syncFrame);
+    window.setInterval(() => {
+      if (syncReady && syncLoaded && !pendingSave && syncFrame?.contentWindow) syncFrame.contentWindow.postMessage({ type: 'drive-get' }, '*');
+    }, 5000);
   }
   function makeId() { return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
   function makeStudent(name) { return { id: makeId(), name, evaluation: '', project: false, exam: false }; }
