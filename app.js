@@ -38,7 +38,8 @@
     toast: document.querySelector('#toast'),
   };
 
-  let state = loadState();
+  const localFallbackState = loadState();
+  let state = { classes: [] };
   let currentClassId = null;
   let currentStudentId = null;
   let draftStudents = [];
@@ -103,15 +104,25 @@
         currentClassId = null;
         renderHome();
         showToast('Dados carregados do Google Drive.');
-      } else if (state.classes.length) {
-        // Nunca substitui dados existentes por uma resposta vazia do Drive.
-        scheduleDriveSave();
+      } else {
+        // O Drive é a fonte única: Drive vazio significa estado vazio em todas as janelas.
+        state = { classes: [] };
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(BACKUP_KEY);
+        currentClassId = null;
+        renderHome();
+        showToast('Nenhum dado salvo no Google Drive.');
       }
     } else if (message.type === 'drive-saved') {
       showToast('Dados salvos no Google Drive.');
     } else if (message.type === 'drive-error') {
+      syncLoaded = false;
       console.error('Sincronização com o Drive:', message.message);
-      showToast('Drive indisponível; os dados continuam salvos neste dispositivo.');
+      if (localFallbackState.classes.length) {
+        state = localFallbackState;
+        renderHome();
+      }
+      showToast('Drive indisponível; tentando novamente ao abrir o app.');
     }
   }
 
