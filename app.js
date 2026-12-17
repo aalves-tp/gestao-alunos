@@ -36,6 +36,8 @@
     studentExam: document.querySelector('#student-exam'),
     confirmDialog: document.querySelector('#confirm-dialog'),
     toast: document.querySelector('#toast'),
+    syncLog: document.querySelector('#sync-log'),
+    forceDriveDownload: document.querySelector('#force-drive-download'),
   };
 
   const localFallbackState = loadState();
@@ -87,11 +89,30 @@
     }, 350);
   }
 
+  function addSyncLog(message, type = 'info') {
+    if (!elements.syncLog) return;
+    const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const item = document.createElement('li');
+    item.className = type;
+    item.textContent = `${time} — ${message}`;
+    elements.syncLog.prepend(item);
+    while (elements.syncLog.children.length > 4) elements.syncLog.lastElementChild.remove();
+  }
+
+  function forceDriveDownload() {
+    if (!syncFrame) return;
+    syncReady = false;
+    syncLoaded = false;
+    addSyncLog('Solicitação de download enviada…');
+    syncFrame.src = `${DRIVE_SYNC_URL}?download=${Date.now()}`;
+  }
+
   function handleDriveMessage(event) {
     if (!syncFrame || event.source !== syncFrame.contentWindow) return;
     const message = event.data || {};
     if (message.type === 'drive-ready') {
       syncReady = true;
+      addSyncLog('Conexão com o Drive estabelecida.');
       syncFrame.contentWindow.postMessage({ type: 'drive-get' }, '*');
     } else if (message.type === 'drive-data') {
       syncLoaded = true;
@@ -103,6 +124,7 @@
         localStorage.setItem(BACKUP_KEY, serialized);
         currentClassId = null;
         renderHome();
+        addSyncLog(`Download concluído com sucesso (${remoteData.classes.length} turma(s)).`, 'success');
         showToast('Dados carregados do Google Drive.');
       } else {
         // O Drive é a fonte única: Drive vazio significa estado vazio em todas as janelas.
@@ -111,9 +133,11 @@
         localStorage.removeItem(BACKUP_KEY);
         currentClassId = null;
         renderHome();
+        addSyncLog('Download concluído: o Drive está vazio.', 'success');
         showToast('Nenhum dado salvo no Google Drive.');
       }
     } else if (message.type === 'drive-saved') {
+      addSyncLog('Salvamento concluído com sucesso.', 'success');
       showToast('Dados salvos no Google Drive.');
     } else if (message.type === 'drive-error') {
       syncLoaded = false;
@@ -122,6 +146,7 @@
         state = localFallbackState;
         renderHome();
       }
+      addSyncLog(`Erro de sincronização: ${message.message || 'Drive indisponível.'}`, 'error');
       showToast('Drive indisponível; tentando novamente ao abrir o app.');
     }
   }
@@ -258,6 +283,7 @@
   }
 
   document.querySelector('#create-class-button').addEventListener('click', openClassDialog);
+  elements.forceDriveDownload?.addEventListener('click', forceDriveDownload);
   document.querySelector('[data-action="create-class"]').addEventListener('click', openClassDialog);
   document.querySelector('#back-button').addEventListener('click', renderHome);
   document.querySelector('#add-student-button').addEventListener('click', () => {

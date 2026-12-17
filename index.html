@@ -10,9 +10,9 @@
     <meta name="description" content="Organize suas turmas e acompanhe o progresso dos alunos.">
     <link rel="icon" href="./favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-    <link rel="manifest" href="./manifest.webmanifest?v=3">
+    <link rel="manifest" href="./manifest.webmanifest?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="./styles.css?v=3">
+    <link rel="stylesheet" href="./styles.css?v=4">
     <style>
       /* Sem zoom: pinça e toque duplo desativados, rolagem mantida */
       html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -20,6 +20,13 @@
       /* Campos com menos de 16px fazem o iPhone ampliar a tela ao focar */
       input, select, textarea { font-size: 16px !important; }
       .app-version { margin: 16px 0; text-align: center; font-size: 12px; opacity: .55; }
+      .sync-debug { margin: 18px 0 8px; padding: 12px; border: 1px solid #dfe3f1; border-radius: 14px; background: rgba(255,255,255,.7); font-size: 12px; }
+      .sync-debug-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: #39405b; font-weight: 700; }
+      .sync-debug-button { border: 0; border-radius: 999px; padding: 7px 10px; background: #2860d5; color: white; font: inherit; font-weight: 700; }
+      .sync-log { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; color: #596078; }
+      .sync-log li { display: flex; gap: 6px; line-height: 1.35; }
+      .sync-log .success { color: #25855b; }
+      .sync-log .error { color: #b33d52; }
     </style>
     <title>Turmas</title>
   </head>
@@ -44,6 +51,13 @@
           <button class="button button-primary" data-action="create-class" type="button">Criar minha primeira turma</button>
         </div>
         <p class="local-note"><span class="privacy-dot"></span> Seus dados ficam salvos neste dispositivo</p>
+        <section class="sync-debug" aria-labelledby="sync-debug-title">
+          <div class="sync-debug-heading">
+            <span id="sync-debug-title">Sincronização com o Drive</span>
+            <button id="force-drive-download" class="sync-debug-button" type="button">Baixar agora</button>
+          </div>
+          <ol id="sync-log" class="sync-log" aria-live="polite"></ol>
+        </section>
       </section>
 
       <section id="class-screen" class="screen" aria-labelledby="class-title" hidden>
@@ -154,7 +168,7 @@
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=3"></script>
+    <script src="./app.js?v=4"></script>
     <script>
       // Bloqueia zoom por gesto (iOS), dois dedos, trackpad e teclado
       (() => {
