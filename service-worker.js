@@ -1,10 +1,10 @@
-const CACHE_NAME = 'turmas-app-v6';
+const CACHE_NAME = 'turmas-app-v7';
 const APP_SHELL = [
   './',
-  './index.html?v=6',
-  './styles.css?v=6',
-  './app.js?v=6',
-  './manifest.webmanifest?v=6',
+  './index.html?v=7',
+  './styles.css?v=7',
+  './app.js?v=7',
+  './manifest.webmanifest?v=7',
   './favicon.ico',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',

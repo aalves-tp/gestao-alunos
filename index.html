@@ -10,9 +10,9 @@
     <meta name="description" content="Organize suas turmas e acompanhe o progresso dos alunos.">
     <link rel="icon" href="./favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-    <link rel="manifest" href="./manifest.webmanifest?v=6">
+    <link rel="manifest" href="./manifest.webmanifest?v=7">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="./styles.css?v=6">
+    <link rel="stylesheet" href="./styles.css?v=7">
     <style>
       /* Sem zoom: pinça e toque duplo desativados, rolagem mantida */
       html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -69,7 +69,7 @@
       .button-danger { background:#8e3d32 !important; color:#f1e5c9 !important; }
       .plus-icon { font-size:19px !important; }
       .class-list,.student-list { gap:12px !important; }
-      .class-card,.class-list > button,.student-row,.student-list > button {
+      .class-card,.class-list > button,.student-row,.student-list > button,.student-card {
         background:
           repeating-linear-gradient(0deg,rgba(70,61,39,.025) 0 1px,transparent 1px 4px),
           #c9c19a !important;
@@ -77,11 +77,11 @@
         box-shadow:4px 5px 0 rgba(49,47,34,.22) !important;
         color:#28281f !important; position:relative;
       }
-      .class-card:before,.student-row:before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:#68694f; }
-      .class-card { padding-left:20px !important; }
-      .student-row { padding-left:20px !important; }
+      .class-card:before,.student-row:before,.student-card:before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:#68694f; }
+      .class-card,.student-card { padding-left:20px !important; }
       .class-card:after { content:"DOSSIÊ"; position:absolute; right:12px; top:8px; font-size:8px; letter-spacing:1px; color:#77745b; }
       .icon-button { border-radius:0 !important; background:#b8b08b !important; border:1px solid #77745b !important; color:#333329 !important; }
+      .remove-student { border-radius:0 !important; background:#b8b08b !important; border:1px solid #77745b !important; color:#333329 !important; }
       .empty-state,.student-empty-state { background:rgba(183,175,136,.45) !important; border:1px dashed #898267 !important; border-radius:0 !important; }
       .empty-illustration { color:#8e3d32 !important; }
       .local-note { color:#625e48 !important; font-family:"Courier New",monospace !important; font-size:11px !important; }
@@ -258,7 +258,7 @@
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=6"></script>
+    <script src="./app.js?v=7"></script>
     <script>
       // Bloqueia zoom por gesto (iOS), dois dedos, trackpad e teclado
       (() => {
