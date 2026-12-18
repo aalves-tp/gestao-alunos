@@ -10,9 +10,9 @@
     <meta name="description" content="Organize suas turmas e acompanhe o progresso dos alunos.">
     <link rel="icon" href="./favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
-    <link rel="manifest" href="./manifest.webmanifest?v=5">
+    <link rel="manifest" href="./manifest.webmanifest?v=6">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="./styles.css?v=5">
+    <link rel="stylesheet" href="./styles.css?v=6">
     <style>
       /* Sem zoom: pinça e toque duplo desativados, rolagem mantida */
       html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -29,6 +29,96 @@
       .sync-log .error { color: #b33d52; }
     </style>
     <title>Turmas</title>
+    <style id="arquivo-theme">
+      :root {
+        color-scheme: light;
+        --ink:#29291f; --muted:#66634d; --paper:#d8d0a8; --paper-light:#e8e1bf;
+        --olive:#565842; --red:#9b3e32; --line:#8c876c;
+      }
+      html,body { background:#34372b !important; color:var(--ink); }
+      body {
+        font-family: "Courier New", Courier, monospace !important;
+        background:
+          radial-gradient(ellipse at 20% 10%,rgba(220,215,174,.12),transparent 45%),
+          repeating-linear-gradient(0deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),
+          #454638 !important;
+      }
+      .app-shell { max-width:650px !important; padding:22px 16px 30px !important; }
+      .screen {
+        position:relative; padding:22px 18px 26px !important;
+        background:
+          repeating-linear-gradient(91deg,rgba(85,75,48,.025) 0 1px,transparent 1px 5px),
+          radial-gradient(ellipse at 80% 20%,rgba(255,255,255,.25),transparent 50%),
+          var(--paper) !important;
+        border:1px solid #a29a75 !important; border-radius:0 !important;
+        box-shadow:7px 8px 0 rgba(0,0,0,.25), inset 0 0 28px rgba(83,72,44,.13) !important;
+      }
+      .screen:before { content:""; position:absolute; inset:8px; border:1px dashed rgba(91,83,58,.22); pointer-events:none; }
+      .topbar,.detail-header { position:relative; z-index:1; border-bottom:2px solid #77745b !important; padding-bottom:15px !important; margin-bottom:22px !important; }
+      .eyebrow { color:#6b674e !important; font-size:10px !important; letter-spacing:2px !important; font-weight:bold; }
+      h1,h2,h3 { font-family:"Courier New",monospace !important; text-transform:uppercase; letter-spacing:-.5px; color:#29291f !important; }
+      h1 { font-size:25px !important; text-shadow:1px 1px rgba(255,255,255,.3); }
+      .button,.sync-debug-button {
+        border-radius:0 !important; font-family:"Courier New",monospace !important; text-transform:uppercase;
+        font-weight:bold !important; letter-spacing:.3px; border:1px solid #77745b !important;
+        box-shadow:2px 3px 0 rgba(40,39,29,.25) !important;
+      }
+      .button-primary { background:#575943 !important; color:#e6dfb9 !important; border-color:#353729 !important; }
+      .button-secondary { background:#b9b18a !important; color:#29291f !important; }
+      .button-quiet { background:transparent !important; color:#39392c !important; }
+      .button-danger { background:#8e3d32 !important; color:#f1e5c9 !important; }
+      .plus-icon { font-size:19px !important; }
+      .class-list,.student-list { gap:12px !important; }
+      .class-card,.class-list > button,.student-row,.student-list > button {
+        background:
+          repeating-linear-gradient(0deg,rgba(70,61,39,.025) 0 1px,transparent 1px 4px),
+          #c9c19a !important;
+        border:1px solid #8f8869 !important; border-radius:0 !important;
+        box-shadow:4px 5px 0 rgba(49,47,34,.22) !important;
+        color:#28281f !important; position:relative;
+      }
+      .class-card:before,.student-row:before { content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:#68694f; }
+      .class-card { padding-left:20px !important; }
+      .student-row { padding-left:20px !important; }
+      .class-card:after { content:"DOSSIÊ"; position:absolute; right:12px; top:8px; font-size:8px; letter-spacing:1px; color:#77745b; }
+      .icon-button { border-radius:0 !important; background:#b8b08b !important; border:1px solid #77745b !important; color:#333329 !important; }
+      .empty-state,.student-empty-state { background:rgba(183,175,136,.45) !important; border:1px dashed #898267 !important; border-radius:0 !important; }
+      .empty-illustration { color:#8e3d32 !important; }
+      .local-note { color:#625e48 !important; font-family:"Courier New",monospace !important; font-size:11px !important; }
+      .privacy-dot { background:#67694e !important; }
+      .sheet-dialog,.confirm-dialog { background:transparent !important; border:0 !important; }
+      .sheet-dialog::backdrop,.confirm-dialog::backdrop { background:rgba(19,20,16,.72) !important; }
+      .sheet-content,.confirm-content {
+        position:relative; background:
+          repeating-linear-gradient(90deg,rgba(78,67,43,.025) 0 1px,transparent 1px 5px),
+          #ddd4ad !important; color:#29291f !important;
+        border:1px solid #9a9270 !important; border-radius:0 !important;
+        box-shadow:8px 9px 0 rgba(0,0,0,.35) !important;
+      }
+      .sheet-handle { background:#77745b !important; border-radius:0 !important; }
+      .field-label,.section-heading p { color:#625e48 !important; font-family:"Courier New",monospace !important; }
+      .text-input {
+        background:#e9e2c4 !important; color:#29291f !important;
+        border:1px solid #8e8768 !important; border-radius:0 !important;
+        box-shadow:inset 2px 2px 3px rgba(66,58,38,.12) !important;
+        font-family:"Courier New",monospace !important;
+      }
+      .text-input::placeholder { color:#85806a !important; }
+      .divider { background:#9b9475 !important; }
+      .count-pill { background:#77745b !important; color:#e8e0bd !important; border-radius:0 !important; }
+      .draft-student-list li { background:#c9c19a !important; border:1px solid #91896b !important; border-radius:0 !important; }
+      .check-row { color:#29291f !important; }
+      .custom-check { background:#e8e0bd !important; border:1px solid #77745b !important; border-radius:0 !important; }
+      .custom-check svg { color:#575943 !important; }
+      .confirm-icon { background:#8e3d32 !important; border-radius:0 !important; color:#e8e0bd !important; }
+      .toast { border-radius:0 !important; background:#454638 !important; color:#e8e0bd !important; border:1px solid #8c876c !important; }
+      .sync-debug { background:rgba(190,182,144,.55) !important; border:1px dashed #8c876c !important; border-radius:0 !important; color:#4b4938 !important; }
+      .sync-debug-heading { color:#39392c !important; }
+      .sync-debug-button { background:#575943 !important; color:#e6dfb9 !important; }
+      .sync-log { color:#5d5945 !important; }
+      .app-version { color:#d2c9a1 !important; font-family:"Courier New",monospace !important; }
+      @media (max-width:420px) { .app-shell { padding:12px 9px 24px !important; } .screen { padding:18px 13px 22px !important; } }
+    </style>
   </head>
   <body>
     <main class="app-shell">
@@ -168,7 +258,7 @@
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    <script src="./app.js?v=5"></script>
+    <script src="./app.js?v=6"></script>
     <script>
       // Bloqueia zoom por gesto (iOS), dois dedos, trackpad e teclado
       (() => {
